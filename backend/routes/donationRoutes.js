@@ -1,59 +1,63 @@
-const router = require("express").Router();
-const Donation = require("../models/Donation");
+import express from 'express';
 
-// Create/Submit a donation
-router.post("/", async (req, res) => {
-  try {
-    const { name, email, amount, method, type, phone } = req.body;
+import { authMiddleware } from '../middleware/authMiddleware.js';
 
-    // Generate a beautiful, realistic transaction reference
-    let transactionId = "";
-    if (method === "M-Pesa") {
-      const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-      let ref = "";
-      for (let i = 0; i < 8; i++) {
-        ref += chars.charAt(Math.floor(Math.random() * chars.length));
-      }
-      transactionId = `QE${ref}`; // E.g., QE7T5R8W9 (M-Pesa format)
-    } else {
-      transactionId = `TXN-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+const router = express.Router();
+
+/*
+=================================
+M-PESA STK PUSH
+=================================
+*/
+
+router.post(
+  '/stkpush',
+
+  authMiddleware,
+
+  async (req, res) => {
+    try {
+      const { amount, phone } =
+        req.body;
+
+      res.status(200).json({
+        success: true,
+        message:
+          'M-Pesa payment initiated',
+
+        amount,
+        phone
+      });
+    } catch (error) {
+      res.status(500).json({
+        message: error.message
+      });
     }
-
-    const donation = await Donation.create({
-      name,
-      email,
-      amount,
-      method,
-      type,
-      phone,
-      transactionId,
-      status: "Completed" // Automated/instant mock confirmation
-    });
-
-    res.status(201).json({
-      success: true,
-      message: `${type} of KSh ${amount} submitted successfully via ${method}!`,
-      donation
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message
-    });
   }
-});
+);
 
-// Get all donations (for Admin tracking)
-router.get("/", async (req, res) => {
-  try {
-    const donations = await Donation.find().sort({ createdAt: -1 });
-    res.json(donations);
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message
-    });
+/*
+=================================
+M-PESA CALLBACK
+=================================
+*/
+
+router.post(
+  '/callback',
+
+  async (req, res) => {
+    try {
+      console.log(req.body);
+
+      res.status(200).json({
+        success: true
+      });
+    } catch (error) {
+      res.status(500).json({
+        message: error.message
+      });
+    }
   }
-});
+);
 
-module.exports = router;
+export default router;

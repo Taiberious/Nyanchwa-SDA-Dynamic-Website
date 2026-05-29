@@ -1,8 +1,9 @@
 const router = require("express").Router();
 const Announcement = require("../models/Announcement");
+const { protect } = require("../middleware/authMiddleware");
 
-// Create Announcement
-router.post("/", async (req, res) => {
+// Create Announcement (protected)
+router.post("/", protect, async (req, res) => {
   try {
     const announcement = await Announcement.create(req.body);
     res.status(201).json({ success: true, announcement });
@@ -22,8 +23,8 @@ router.get("/", async (req, res) => {
   }
 });
 
-// Delete announcement
-router.delete("/:id", async (req, res) => {
+// Delete announcement (protected)
+router.delete("/:id", protect, async (req, res) => {
   try {
     await Announcement.findByIdAndDelete(req.params.id);
     res.json({ success: true, message: "Announcement deleted successfully" });

@@ -1,23 +1,67 @@
-const express = require("express");
+import express from 'express';
+
+import {
+  getCurrentSermon,
+  getPreviousSermons,
+  createSermon
+} from '../controllers/sermonController.js';
+
+import { authMiddleware } from '../middleware/authMiddleware.js';
+
+import roleMiddleware from '../middleware/roleMiddleware.js';
+
+import {
+  sermonValidation
+} from '../validators/sermonValidator.js';
+
+import validationMiddleware from '../middleware/validationMiddleware.js';
+
 const router = express.Router();
 
-const {
-  createSermon,
-  getSermons,
-  getSermon,
-  updateSermon,
-  deleteSermon,
-} = require("../controllers/sermonController");
+/*
+=================================
+CURRENT SERMON
+=================================
+*/
 
-const { protect } = require("../middleware/authMiddleware");
+router.get(
+  '/current',
+  getCurrentSermon
+);
 
-// Public
-router.get("/", getSermons);
-router.get("/:id", getSermon);
+/*
+=================================
+PREVIOUS SERMONS
+=================================
+*/
 
-// Protected (admin only)
-router.post("/", protect, createSermon);
-router.put("/:id", protect, updateSermon);
-router.delete("/:id", protect, deleteSermon);
+router.get(
+  '/previous',
+  getPreviousSermons
+);
 
-module.exports = router;
+/*
+=================================
+CREATE SERMON
+=================================
+*/
+
+router.post(
+  '/',
+
+  authMiddleware,
+
+  roleMiddleware(
+    'admin',
+    'pastor',
+    'media'
+  ),
+
+  sermonValidation,
+
+  validationMiddleware,
+
+  createSermon
+);
+
+export default router;

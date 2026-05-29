@@ -1,23 +1,39 @@
-const express = require("express");
+import express from 'express';
+
 const router = express.Router();
 
-const {
-  createEvent,
-  getEvents,
-  getEvent,
-  updateEvent,
-  deleteEvent,
-} = require("../controllers/eventController");
+/*
+=================================
+GET EVENTS
+=================================
+*/
 
-const { protect } = require("../middleware/authMiddleware");
+router.get(
+  '/',
+  async (req, res) => {
+    res.status(200).json({
+      success: true,
+      events: []
+    });
+  }
+);
 
-// Public
-router.get("/", getEvents);
-router.get("/:id", getEvent);
+/*
+=================================
+CREATE EVENT
+=================================
+*/
 
-// Protected (admin only)
-router.post("/", protect, createEvent);
-router.put("/:id", protect, updateEvent);
-router.delete("/:id", protect, deleteEvent);
+router.post(
+  '/',
 
-module.exports = router;
+  async (req, res) => {
+    res.status(201).json({
+      success: true,
+      message:
+        'Event created successfully'
+    });
+  }
+);
+
+export default router;

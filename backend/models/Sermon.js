@@ -1,17 +1,39 @@
-const mongoose = require("mongoose");
+import mongoose from 'mongoose';
 
 const sermonSchema = new mongoose.Schema(
   {
-    title: String,
-    preacher: String,
-    verse: String,
-    date: String,
+    title: {
+      type: String,
+      required: true
+    },
+
+    preacher: {
+      type: String,
+      required: true
+    },
+
+    description: String,
+
+    videoUrl: String,
+
+    audioUrl: String,
+
     thumbnail: String,
-    video: String,
+
+    notesPdf: String,
+
+    scripture: String,
+
+    category: String,
+
+    currentSermon: {
+      type: Boolean,
+      default: false
+    }
   },
   {
-    timestamps: true,
+    timestamps: true
   }
 );
 
-module.exports = mongoose.model("Sermon", sermonSchema);
+export default mongoose.model('Sermon', sermonSchema);

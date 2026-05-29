@@ -1,8 +1,9 @@
 const router = require("express").Router();
 const Lesson = require("../models/Lesson");
+const { protect } = require("../middleware/authMiddleware");
 
-// Create Lesson
-router.post("/", async (req, res) => {
+// Create Lesson (protected)
+router.post("/", protect, async (req, res) => {
   try {
     const lesson = await Lesson.create(req.body);
     res.status(201).json({ success: true, lesson });
@@ -32,8 +33,8 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-// Delete lesson
-router.delete("/:id", async (req, res) => {
+// Delete lesson (protected)
+router.delete("/:id", protect, async (req, res) => {
   try {
     await Lesson.findByIdAndDelete(req.params.id);
     res.json({ success: true, message: "Lesson deleted successfully" });
