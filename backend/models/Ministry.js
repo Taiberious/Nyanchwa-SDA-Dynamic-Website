@@ -1,40 +1,74 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
 
 const ministrySchema = new mongoose.Schema(
   {
     name: {
       type: String,
-      required: true
+      required: true,
+      trim: true,
+    },
+
+    slug: {
+      type: String,
+      required: true,
+      unique: true,
     },
 
     description: {
       type: String,
-      required: true
+      required: true,
     },
 
-    mission: String,
+    mission: {
+      type: String,
+      default: "",
+    },
 
-    vision: String,
+    leaders: [
+      {
+        type: String,
+      },
+    ],
 
-    leader: String,
+    activities: [
+      {
+        type: String,
+      },
+    ],
 
-    email: String,
+    gallery: [
+      {
+        type: String,
+      },
+    ],
 
-    phone: String,
+    meetingSchedule: {
+      type: String,
+      default: "",
+    },
 
-    meetingDay: String,
+    contactEmail: {
+      type: String,
+      default: "",
+    },
 
-    meetingTime: String,
+    contactPhone: {
+      type: String,
+      default: "",
+    },
 
-    image: String,
-
-    gallery: [String],
-
-    activities: [String]
+    upcomingEvents: [
+      {
+        title: String,
+        date: String,
+      },
+    ],
   },
   {
-    timestamps: true
+    timestamps: true,
   }
 );
 
-export default mongoose.model('Ministry', ministrySchema);
+const Ministry = mongoose.model("Ministry", ministrySchema);
+
+export default Ministry;

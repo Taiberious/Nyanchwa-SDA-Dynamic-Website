@@ -1,11 +1,15 @@
+import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
+import AboutComponent from "../components/About";
+
 export default function About() {
-    return (
-        <div className="p-6 text-white">
-            <h1 className="text-3xl font-bold">About Our Church</h1>
-            <p className="mt-4">
-                Welcome to Nyanchwa Mission SDA Church. We are committed to worship,
-                teaching, and community service.
-            </p>
-        </div>
-    );
+  return (
+    <>
+      <Navbar />
+      <div className="min-h-screen pt-16 bg-slate-950">
+        <AboutComponent />
+      </div>
+      <Footer />
+    </>
+  );
 }

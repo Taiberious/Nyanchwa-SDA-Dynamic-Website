@@ -43,7 +43,7 @@ function Livestream() {
         >
           <iframe
             className="w-full h-full"
-            src="https://www.youtube.com/embed/live_stream?channel=YOUR_CHANNEL_ID"
+            src="https://www.youtube-nocookie.com/embed/live_stream?channel=YOUR_CHANNEL_ID"
             title="NAMH SDA Live Streaming"
             frameBorder="0"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"

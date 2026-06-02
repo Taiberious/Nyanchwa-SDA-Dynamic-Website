@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import {
   FaMusic,
   FaPrayingHands,
@@ -12,36 +13,49 @@ function Ministries() {
   const ministries = [
     {
       title: "Music Ministry",
+      slug: "music-ministry",
       icon: <FaMusic size={24} />,
       description:
         "Leading the congregation in worship through hymns, choirs, praise, and inspirational melodies.",
     },
     {
       title: "Prayer Ministry",
+      slug: "prayer-ministry",
       icon: <FaPrayingHands size={24} />,
       description:
         "Interceding for members, families, and our local community through dedicated prayer services.",
     },
     {
       title: "Children Ministry",
+      slug: "children-ministry",
       icon: <FaChild size={24} />,
       description:
         "Teaching young minds biblical values through active Sabbath School and spiritual activities.",
     },
     {
       title: "Youth Ministry",
+      slug: "youth-ministry",
       icon: <FaUsers size={24} />,
       description:
         "Empowering young people spiritually, socially, and mentally through vibrant fellowship.",
     },
     {
+      title: "Pathfinder Club",
+      slug: "pathfinder-club",
+      icon: <FaChild size={24} />,
+      description:
+        "Building strong Christian character, values, and useful outdoors skills in children and adolescents.",
+    },
+    {
       title: "Bible Study",
+      slug: "bible-study",
       icon: <FaBible size={24} />,
       description:
         "Deepening understanding of prophecy and scripture through weekly lesson study.",
     },
     {
       title: "Hospital Outreach",
+      slug: "hospital-outreach",
       icon: <FaHeartbeat size={24} />,
       description:
         "Serving patients and visitors at Nyanchwa Hospital through compassionate missionary care.",
@@ -95,23 +109,28 @@ function Ministries() {
             <motion.div
               key={index}
               variants={cardVariants}
-              className="bg-slate-50 border border-slate-100/80 rounded-3xl p-8 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-2 group"
+              className="bg-slate-50 border border-slate-100/80 rounded-3xl p-8 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-2 group flex flex-col justify-between"
             >
-              <div className="w-14 h-14 rounded-2xl bg-yellow-50 flex items-center justify-center text-yellow-600 mb-8 group-hover:bg-yellow-500 group-hover:text-black transition-colors duration-300">
-                {ministry.icon}
+              <div>
+                <div className="w-14 h-14 rounded-2xl bg-yellow-50 flex items-center justify-center text-yellow-600 mb-8 group-hover:bg-yellow-500 group-hover:text-black transition-colors duration-300">
+                  {ministry.icon}
+                </div>
+
+                <h3 className="text-xl font-bold text-slate-800 mb-4 tracking-tight group-hover:text-yellow-600 transition-colors duration-200">
+                  {ministry.title}
+                </h3>
+
+                <p className="text-slate-500 text-sm leading-relaxed mb-6">
+                  {ministry.description}
+                </p>
               </div>
 
-              <h3 className="text-xl font-bold text-slate-800 mb-4 tracking-tight group-hover:text-yellow-600 transition-colors duration-200">
-                {ministry.title}
-              </h3>
-
-              <p className="text-slate-500 text-sm leading-relaxed mb-6">
-                {ministry.description}
-              </p>
-
-              <button className="bg-slate-900 group-hover:bg-yellow-500 text-white group-hover:text-slate-900 px-6 py-3 rounded-xl font-bold text-xs tracking-wider uppercase transition-colors duration-300">
+              <Link 
+                to={`/ministries/${ministry.slug}`}
+                className="inline-block w-max bg-slate-900 group-hover:bg-yellow-500 text-white group-hover:text-slate-900 px-6 py-3 rounded-xl font-bold text-xs tracking-wider uppercase transition-colors duration-300 text-center"
+              >
                 Learn More
-              </button>
+              </Link>
             </motion.div>
           ))}
         </motion.div>

@@ -1,7 +1,6 @@
-
-const User = require("../models/User");
-const bcrypt = require("bcryptjs");
-const jwt = require("jsonwebtoken");
+import User from "../models/User.js";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
 
 /*
 |--------------------------------------------------------------------------
@@ -29,9 +28,9 @@ const generateToken = (user) => {
 |--------------------------------------------------------------------------
 */
 
-exports.register = async (req, res) => {
+export const register = async (req, res) => {
   try {
-    let { name, email, password } = req.body;
+    let { name, email, password, role } = req.body;
 
     /*
     |--------------------------------------------------------------------------
@@ -99,14 +98,19 @@ exports.register = async (req, res) => {
 
     /*
     |--------------------------------------------------------------------------
-    | CREATE USER
+    | CREATE USER WITH ROLE
     |--------------------------------------------------------------------------
     */
+    const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+    const verificationExpires = Date.now() + 10 * 60 * 1000;
 
     const user = await User.create({
       name,
       email,
       password: hashedPassword,
+      role: role || "member",
+      verificationCode,
+      verificationExpires,
     });
 
     /*
@@ -149,7 +153,7 @@ exports.register = async (req, res) => {
 |--------------------------------------------------------------------------
 */
 
-exports.login = async (req, res) => {
+export const login = async (req, res) => {
   try {
     let { email, password } = req.body;
 
@@ -247,7 +251,7 @@ exports.login = async (req, res) => {
 |--------------------------------------------------------------------------
 */
 
-exports.getMe = async (req, res) => {
+export const getMe = async (req, res) => {
   try {
     const user = await User.findById(req.user.id).select(
       "-password"
@@ -271,9 +275,77 @@ exports.getMe = async (req, res) => {
 |--------------------------------------------------------------------------
 */
 
-exports.logout = async (req, res) => {
+export const logout = async (req, res) => {
   res.json({
     success: true,
     message: "Logged out successfully",
   });
+};
+
+/*
+|--------------------------------------------------------------------------
+| GOOGLE AUTHENTICATION (SIGN IN & REGISTER)
+|--------------------------------------------------------------------------
+*/
+
+export const googleAuth = async (req, res) => {
+  try {
+    const { token } = req.body;
+    if (!token) {
+      return res.status(400).json({ success: false, message: "Token is required" });
+    }
+
+    const response = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${token}`);
+    const payload = await response.json();
+
+    if (payload.error || payload.error_description) {
+      return res.status(400).json({
+        success: false,
+        message: payload.error_description || "Invalid Google token"
+      });
+    }
+
+    const { email, name, email_verified } = payload;
+    if (!email_verified) {
+      return res.status(400).json({ success: false, message: "Google email is not verified" });
+    }
+
+    // Find or create user
+    let user = await User.findOne({ email: email.toLowerCase() });
+    if (!user) {
+      // Create user
+      const randomPassword = Math.random().toString(36).slice(-8) + Math.random().toString(36).slice(-8);
+      const hashedPassword = await bcrypt.hash(randomPassword, 12);
+      user = await User.create({
+        name: name || email.split("@")[0],
+        email: email.toLowerCase(),
+        password: hashedPassword,
+        isVerified: true, // Google already verified this email
+        role: "member", // default role
+      });
+    } else {
+      // If user exists but is unverified, make them verified
+      if (!user.isVerified) {
+        user.isVerified = true;
+        await user.save();
+      }
+    }
+
+    // Generate token
+    const jwtToken = generateToken(user);
+
+    res.json({
+      success: true,
+      token: jwtToken,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
+    });
+  } catch (error) {
+    console.error("Google auth error:", error);
+    res.status(500).json({ success: false, message: "Google Authentication failed" });
+  }
 };

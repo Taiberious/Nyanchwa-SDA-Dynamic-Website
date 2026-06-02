@@ -4,6 +4,11 @@ const donationSchema = new mongoose.Schema(
   {
     name: {
       type: String,
+      default: "Anonymous",
+    },
+
+    email: {
+      type: String,
     },
 
     amount: {
@@ -11,10 +16,18 @@ const donationSchema = new mongoose.Schema(
       required: true,
     },
 
+    type: {
+      type: String,
+      default: "General Offering",
+    },
+
     method: {
       type: String,
-      enum: ["cash", "mpesa", "bank"],
       default: "cash",
+    },
+
+    phone: {
+      type: String,
     },
 
     donatedBy: {
@@ -24,5 +37,8 @@ const donationSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+donationSchema.index({ createdAt: -1 });
+donationSchema.index({ donatedBy: 1 });
 
 export default mongoose.model("Donation", donationSchema);

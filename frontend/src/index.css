@@ -1,6 +1,72 @@
 /* MUST BE FIRST */
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap');
 @import "tailwindcss";
+@variant dark (&:where(.dark, .dark *));
+
+/* Custom variables for theme engine */
+:root {
+  --bg-color: #020617;
+  --panel-bg: #0f172a;
+  --border-color: #1e293b;
+  --text-color: #f1f5f9;
+  --accent-color: #10b981; /* Emerald */
+  --accent-hover: #059669;
+  --subtext-color: #94a3b8;
+}
+
+html.theme-dark {
+  --bg-color: #020617;
+  --panel-bg: #0f172a;
+  --border-color: #1e293b;
+  --text-color: #f1f5f9;
+  --accent-color: #10b981;
+  --accent-hover: #059669;
+  --subtext-color: #94a3b8;
+}
+
+html.theme-forest {
+  --bg-color: #022c22;
+  --panel-bg: #064e3b;
+  --border-color: #065f46;
+  --text-color: #f0fdf4;
+  --accent-color: #eab308; /* Gold */
+  --accent-hover: #ca8a04;
+  --subtext-color: #a7f3d0;
+}
+
+html.theme-royal {
+  --bg-color: #030712;
+  --panel-bg: #1e1b4b;
+  --border-color: #312e81;
+  --text-color: #f8fafc;
+  --accent-color: #f59e0b; /* Amber */
+  --accent-hover: #d97706;
+  --subtext-color: #93c5fd;
+}
+
+html.theme-light {
+  --bg-color: #f8fafc;
+  --panel-bg: #ffffff;
+  --border-color: #cbd5e1;
+  --text-color: #0f172a;
+  --accent-color: #059669; /* Emerald Green */
+  --accent-hover: #047857;
+  --subtext-color: #475569;
+}
+
+/* Base style mappings */
+body, section, .min-h-screen {
+  background-color: var(--bg-color) !important;
+  color: var(--text-color) !important;
+}
+
+div.bg-slate-950, div.bg-slate-900, div.bg-slate-900\/50, div.bg-slate-900\/60, div.bg-slate-950\/20, div.bg-slate-950\/80 {
+  background-color: var(--panel-bg) !important;
+}
+
+.border-slate-800, .border-slate-850, .border-slate-900 {
+  border-color: var(--border-color) !important;
+}
 
 /* Root setup */
 :root {
@@ -67,6 +133,12 @@ body {
   background-color: #f8fafc;
   color: #334155;
   overflow-x: hidden;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+html.dark body {
+  background-color: #0f172a !important;
+  color: #f1f5f9 !important;
 }
 
 /* App root */
@@ -76,4 +148,121 @@ body {
   margin: 0;
   text-align: left;
   background-color: #f8fafc;
+  transition: background-color 0.3s ease;
+}
+
+html.dark #root {
+  background-color: #0f172a !important;
+}
+
+/* System-wide Dark Mode Overrides */
+html.dark section {
+  background-color: #0f172a !important;
+  color: #cbd5e1 !important;
+}
+
+html.dark section.bg-white,
+html.dark section.bg-slate-50,
+html.dark section.bg-gray-50,
+html.dark section.bg-slate-100 {
+  background-color: #0f172a !important;
+}
+
+html.dark div.bg-white,
+html.dark div.bg-slate-50,
+html.dark div.bg-slate-100 {
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+  color: #cbd5e1 !important;
+}
+
+html.dark h1,
+html.dark h2,
+html.dark h3,
+html.dark h4,
+html.dark h5,
+html.dark h6 {
+  color: #ffffff !important;
+}
+
+html.dark p,
+html.dark span:not(.text-yellow-500):not(.text-yellow-600):not(.text-rose-500):not(.text-emerald-500),
+html.dark label,
+html.dark li {
+  color: #cbd5e1 !important;
+}
+
+html.dark .text-slate-800,
+html.dark .text-slate-900,
+html.dark .text-gray-800,
+html.dark .text-gray-900 {
+  color: #ffffff !important;
+}
+
+html.dark .text-slate-500,
+html.dark .text-slate-600,
+html.dark .text-gray-500,
+html.dark .text-gray-600 {
+  color: #94a3b8 !important;
+}
+
+html.dark .bg-white\/80 {
+  background-color: rgba(15, 23, 42, 0.8) !important;
+}
+
+html.dark .glass-navbar {
+  background: rgba(15, 23, 42, 0.85) !important;
+  border-bottom: 1px solid rgba(51, 65, 85, 0.5) !important;
+}
+
+html.dark .glass-card {
+  background: rgba(30, 41, 59, 0.7) !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+}
+
+/* Forms, Inputs, Buttons */
+html.dark input:not([type="submit"]),
+html.dark select,
+html.dark textarea {
+  background-color: #0f172a !important;
+  border-color: #334155 !important;
+  color: #ffffff !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #475569 !important;
+}
+
+/* Tables styling */
+html.dark table {
+  border-color: #1e293b !important;
+}
+
+html.dark tr {
+  border-color: #1e293b !important;
+}
+
+html.dark th {
+  background-color: #020617 !important;
+  color: #e2e8f0 !important;
+}
+
+html.dark td {
+  color: #cbd5e1 !important;
+  border-color: #1e293b !important;
+}
+
+/* Footer override */
+html.dark footer {
+  background-color: #020617 !important;
+  border-top: 1px solid #1e293b !important;
+  color: #64748b !important;
+}
+
+/* Custom Gradients override */
+html.dark .text-gradient-gold {
+  background: linear-gradient(135deg, #fef08a 0%, #ca8a04 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
 }

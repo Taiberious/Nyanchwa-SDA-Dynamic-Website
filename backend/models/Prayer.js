@@ -1,14 +1,28 @@
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
 
 const prayerSchema = new mongoose.Schema(
   {
-    name: String,
+    name: {
+      type: String,
+      default: "Anonymous",
+    },
     email: String,
-    message: String,
+    message: {
+      type: String,
+      required: true,
+    },
+    isPublic: {
+      type: Boolean,
+      default: false,
+    },
+    prayedCount: {
+      type: Number,
+      default: 0,
+    },
   },
   {
     timestamps: true,
   }
 );
 
-module.exports = mongoose.model("Prayer", prayerSchema);
+export default mongoose.model("Prayer", prayerSchema);

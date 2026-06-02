@@ -1,27 +1,34 @@
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 
 const images = [
   {
+    id: "1",
     src: "https://images.unsplash.com/photo-1438232992991-995b671e4668?w=600&q=80",
     alt: "Holy Sabbath Worship",
   },
   {
+    id: "2",
     src: "https://images.unsplash.com/photo-1601142634808-38923eb7c560?w=600&q=80",
     alt: "Medical & Health Outreach",
   },
   {
+    id: "3",
     src: "https://images.unsplash.com/photo-1507692049790-de58290a4334?w=600&q=80",
     alt: "Divine Worship Praise",
   },
   {
+    id: "4",
     src: "https://images.unsplash.com/photo-1519741497674-611481863552?w=600&q=80",
     alt: "Christian Fellowship & Love",
   },
   {
+    id: "5",
     src: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=600&q=80",
     alt: "Youth Pathfinders camp",
   },
   {
+    id: "6",
     src: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=600&q=80",
     alt: "Sabbath Bible Studies",
   },
@@ -64,22 +71,24 @@ function Gallery() {
           viewport={{ once: true, margin: "-100px" }}
           className="grid grid-cols-2 md:grid-cols-3 gap-6"
         >
-          {images.map((img, i) => (
+          {images.map((img) => (
             <motion.div
-              key={i}
+              key={img.id}
               variants={itemVariants}
               className="relative overflow-hidden rounded-3xl group aspect-square shadow-sm border border-slate-200/40 bg-white"
             >
-              <img
-                src={img.src}
-                alt={img.alt}
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6">
-                <span className="text-white font-bold text-sm tracking-wide">
-                  {img.alt}
-                </span>
-              </div>
+              <Link to={`/gallery/${img.id}`} className="block w-full h-full">
+                <img
+                  src={img.src}
+                  alt={img.alt}
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6">
+                  <span className="text-white font-bold text-sm tracking-wide">
+                    {img.alt}
+                  </span>
+                </div>
+              </Link>
             </motion.div>
           ))}
         </motion.div>

@@ -1,19 +1,39 @@
-const express = require("express");
-const router = express.Router();
-
-const {
+import express from "express";
+import {
   submitPrayer,
   getPrayers,
-  deletePrayer,
-} = require("../controllers/prayerController");
+  getPublicPrayers,
+  prayForRequest,
+  deletePrayer
+} from "../controllers/prayerController.js";
+import { protect } from "../middleware/authMiddleware.js";
+import roleMiddleware from "../middleware/roleMiddleware.js";
 
-const { protect } = require("../middleware/authMiddleware");
+const router = express.Router();
 
-// Public — anyone can submit a prayer
+// Public: Submit prayer request
 router.post("/", submitPrayer);
 
-// Protected — only admins can view or delete
-router.get("/", protect, getPrayers);
-router.delete("/:id", protect, deletePrayer);
+// Public: View public prayer wall requests
+router.get("/wall", getPublicPrayers);
 
-module.exports = router;
+// Public: Support/increment prayer request count
+router.post("/:id/pray", prayForRequest);
+
+// Admin/Pastor: View all prayer requests (inbox style)
+router.get(
+  "/",
+  protect,
+  roleMiddleware("Super Admin", "Pastor", "Elder", "admin"),
+  getPrayers
+);
+
+// Admin/Pastor: Delete prayer request
+router.delete(
+  "/:id",
+  protect,
+  roleMiddleware("Super Admin", "Pastor", "Elder", "admin"),
+  deletePrayer
+);
+
+export default router;

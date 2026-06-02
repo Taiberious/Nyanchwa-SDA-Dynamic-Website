@@ -1,24 +1,70 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useLanguage } from "../context/LanguageContext";
 import { motion } from "framer-motion";
-import { FaUser, FaEnvelope, FaLock, FaUserTag, FaSpinner, FaUserPlus } from "react-icons/fa";
+import { FaUser, FaEnvelope, FaLock, FaUserTag, FaSpinner, FaUserPlus, FaEye, FaEyeSlash } from "react-icons/fa";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 
 function Register() {
+  const { t } = useLanguage();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     password: "",
-    role: "Member",
+    role: "member",
   });
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
-  const { register } = useAuth();
+  const { register, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
+
+  const handleGoogleResponse = async (response) => {
+    try {
+      setLoading(true);
+      setError("");
+      const resData = await loginWithGoogle(response.credential);
+      if (["admin", "pastor", "elder", "chorister", "lesson_teacher", "ministry_leader", "treasurer", "event_coordinator", "media_team", "super_admin", "Super Admin", "Pastor", "Elder", "Media Team"].includes(resData.user.role)) {
+        navigate("/dashboard");
+      } else {
+        navigate("/");
+      }
+    } catch (err) {
+      console.error(err);
+      setError(err.response?.data?.message || "Google Authentication failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const script = document.createElement("script");
+    script.src = "https://accounts.google.com/gsi/client";
+    script.async = true;
+    script.defer = true;
+    document.body.appendChild(script);
+
+    script.onload = () => {
+      if (window.google) {
+        window.google.accounts.id.initialize({
+          client_id: "572423152395-pob504chpm3bc34053juam12oa49m4nr.apps.googleusercontent.com",
+          callback: handleGoogleResponse,
+        });
+        window.google.accounts.id.renderButton(
+          document.getElementById("googleRegisterDiv"),
+          { theme: "outline", size: "large", width: "100%" }
+        );
+      }
+    };
+
+    return () => {
+      document.body.removeChild(script);
+    };
+  }, []);
 
   const handleChange = (e) => {
     setFormData({
@@ -33,33 +79,15 @@ function Register() {
     setError("");
 
     try {
-      await register(formData);
-      if (["Super Admin", "Treasurer", "Pastor", "Elder"].includes(formData.role)) {
-        navigate("/dashboard");
-      } else {
-        navigate("/");
-      }
+      const res = await register(formData);
+      alert(res.message || "Registration successful! Please verify your email.");
+      navigate("/verify-email", { state: { email: formData.email } });
     } catch (err) {
       setError(err.response?.data?.message || "Registration failed. Try using a unique email.");
     } finally {
       setLoading(false);
     }
   };
-
-  const roles = [
-    "Super Admin",
-    "Pastor",
-    "Elder",
-    "Deacon",
-    "Deaconess",
-    "Treasurer",
-    "Youth Leader",
-    "Chorister",
-    "Sabbath School Teacher",
-    "Media Team",
-    "Member",
-    "Visitor",
-  ];
 
   return (
     <>
@@ -76,19 +104,19 @@ function Register() {
           >
             <div className="text-center mb-8">
               <span className="text-xs font-bold uppercase tracking-widest text-yellow-600 bg-yellow-50 px-4 py-2 rounded-full border border-yellow-200">
-                Join Us
+                {t("joinUs")}
               </span>
               <h2 className="text-3xl font-black text-slate-800 mt-6 tracking-tight">
-                Create Account
+                {t("createAccount")}
               </h2>
               <p className="text-slate-500 mt-2 text-sm leading-relaxed">
-                Register as a member or ministry leader to access church portal tools.
+                {t("registerMessage")}
               </p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-5">
               <div className="space-y-1">
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-500">Full Name</label>
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("fullName")}</label>
                 <div className="relative">
                   <FaUser className="absolute left-4 top-4 text-slate-400" />
                   <input
@@ -104,7 +132,7 @@ function Register() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-500">Email Address</label>
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("email")}</label>
                 <div className="relative">
                   <FaEnvelope className="absolute left-4 top-4 text-slate-400" />
                   <input
@@ -120,37 +148,25 @@ function Register() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-500">Church Role</label>
-                <div className="relative">
-                  <FaUserTag className="absolute left-4 top-4 text-slate-400" />
-                  <select
-                    name="role"
-                    value={formData.role}
-                    onChange={handleChange}
-                    className="w-full pl-12 pr-4 py-4 rounded-xl border border-slate-200 outline-none focus:border-yellow-500 focus:ring-1 focus:ring-yellow-500 bg-white transition"
-                  >
-                    {roles.map((r) => (
-                      <option key={r} value={r}>
-                        {r}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-500">Password</label>
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("password")}</label>
                 <div className="relative">
                   <FaLock className="absolute left-4 top-4 text-slate-400" />
                   <input
-                    type="password"
+                    type={showPassword ? "text" : "password"}
                     name="password"
                     required
                     placeholder="••••••••"
                     value={formData.password}
                     onChange={handleChange}
-                    className="w-full pl-12 pr-4 py-4 rounded-xl border border-slate-200 outline-none focus:border-yellow-500 focus:ring-1 focus:ring-yellow-500 transition"
+                    className="w-full pl-12 pr-12 py-4 rounded-xl border border-slate-200 outline-none focus:border-yellow-500 focus:ring-1 focus:ring-yellow-500 transition"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-4 top-4 text-slate-400 hover:text-slate-650 transition cursor-pointer"
+                  >
+                    {showPassword ? <FaEyeSlash /> : <FaEye />}
+                  </button>
                 </div>
               </div>
 
@@ -168,20 +184,28 @@ function Register() {
                 {loading ? (
                   <>
                     <FaSpinner className="animate-spin" />
-                    Registering...
+                    {t("loading")}
                   </>
                 ) : (
                   <>
                     <FaUserPlus size={14} />
-                    Register Account
+                    {t("registerBtn")}
                   </>
                 )}
               </button>
 
+              <div className="flex items-center my-4">
+                <div className="flex-1 border-t border-slate-200"></div>
+                <span className="px-3 text-xs text-slate-400 uppercase font-semibold">Or / Ama</span>
+                <div className="flex-1 border-t border-slate-200"></div>
+              </div>
+
+              <div id="googleRegisterDiv" className="w-full flex justify-center py-1"></div>
+
               <div className="text-center pt-4 border-t border-slate-100 text-xs text-slate-400">
-                Already have an account?{" "}
+                {t("alreadyHaveAccount")}{" "}
                 <Link to="/login" className="hover:text-yellow-600 font-semibold transition">
-                  Sign In
+                  {t("login")}
                 </Link>
               </div>
             </form>

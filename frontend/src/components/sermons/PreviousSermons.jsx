@@ -15,3 +15,5 @@ function PreviousSermons() {
     </div>
   );
 }
+
+export default PreviousSermons;

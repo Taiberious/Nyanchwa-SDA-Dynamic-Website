@@ -1,43 +1,67 @@
-import Ministry from '../models/Ministry.js';
+import Ministry from "../models/Ministry.js";
 
+// GET ALL
 export const getMinistries = async (req, res) => {
   try {
     const ministries = await Ministry.find();
 
-    res.status(200).json(ministries);
-  } catch (error) {
+    res.json(ministries);
+  } catch (err) {
     res.status(500).json({
-      message: error.message
+      message: err.message,
     });
   }
 };
 
-export const getMinistryById = async (req, res) => {
+// GET SINGLE
+export const getMinistryBySlug = async (req, res) => {
   try {
-    const ministry = await Ministry.findById(req.params.id);
+    const ministry = await Ministry.findOne({
+      slug: req.params.slug,
+    });
 
     if (!ministry) {
       return res.status(404).json({
-        message: 'Ministry not found'
+        message: "Ministry not found",
       });
     }
 
-    res.status(200).json(ministry);
-  } catch (error) {
+    res.json(ministry);
+  } catch (err) {
     res.status(500).json({
-      message: error.message
+      message: err.message,
     });
   }
 };
 
+// CREATE
 export const createMinistry = async (req, res) => {
   try {
     const ministry = await Ministry.create(req.body);
 
     res.status(201).json(ministry);
-  } catch (error) {
+  } catch (err) {
     res.status(500).json({
-      message: error.message
+      message: err.message,
+    });
+  }
+};
+
+// DELETE
+export const deleteMinistry = async (req, res) => {
+  try {
+    const ministry = await Ministry.findByIdAndDelete(req.params.id);
+
+    if (!ministry) {
+      return res.status(404).json({
+        message: "Ministry not found",
+      });
+    }
+
+    res.json({ success: true, message: "Ministry deleted successfully" });
+  } catch (err) {
+    res.status(500).json({
+      message: err.message,
     });
   }
 };

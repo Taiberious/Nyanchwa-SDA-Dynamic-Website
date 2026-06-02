@@ -1,16 +1,28 @@
 import { motion } from "framer-motion";
+import Countdown from "./Countdown";
 
 function Hero() {
   return (
-    <section className="h-screen bg-[url('https://images.unsplash.com/photo-1507692049790-de58290a4334')] bg-cover bg-center relative flex items-center overflow-hidden">
+    <section className="min-h-screen py-24 md:py-0 bg-[url('https://images.unsplash.com/photo-1507692049790-de58290a4334')] bg-cover bg-center relative flex items-center overflow-hidden">
+      {/* Background Video */}
+      <video
+        autoPlay
+        loop
+        muted
+        playsInline
+        className="absolute inset-0 w-full h-full object-cover"
+      >
+        <source src="https://assets.mixkit.co/videos/preview/mixkit-clouds-and-blue-sky-background-4708-large.mp4" type="video/mp4" />
+      </video>
+
       {/* Dynamic Overlay Gradient */}
-      <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/60 to-transparent"></div>
+      <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/70 to-black/40 z-10"></div>
 
       {/* Background Micro-Animation (Blur glow) */}
-      <div className="absolute top-1/4 -right-24 w-96 h-96 bg-yellow-500/10 rounded-full blur-[120px] pointer-events-none"></div>
-      <div className="absolute bottom-1/4 left-1/4 w-96 h-96 bg-yellow-600/10 rounded-full blur-[150px] pointer-events-none"></div>
+      <div className="absolute top-1/4 -right-24 w-96 h-96 bg-yellow-500/10 rounded-full blur-[120px] pointer-events-none z-10"></div>
+      <div className="absolute bottom-1/4 left-1/4 w-96 h-96 bg-yellow-600/10 rounded-full blur-[150px] pointer-events-none z-10"></div>
 
-      <div className="relative z-10 max-w-5xl mx-auto px-6 md:px-12 w-full text-white">
+      <div className="relative z-20 max-w-5xl mx-auto px-6 md:px-12 w-full text-white">
         <div className="max-w-3xl">
           {/* Badge */}
           <motion.div
@@ -65,6 +77,9 @@ function Hero() {
               Prayer Request
             </a>
           </motion.div>
+
+          {/* Sabbath Countdown */}
+          <Countdown />
         </div>
       </div>
     </section>

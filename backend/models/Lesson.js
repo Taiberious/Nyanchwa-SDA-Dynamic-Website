@@ -1,6 +1,10 @@
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
 
 const lessonSchema = new mongoose.Schema({
+  _id: {
+    type: String,
+    default: () => new mongoose.Types.ObjectId().toString(),
+  },
   title: {
     type: String,
     required: true,
@@ -38,4 +42,6 @@ const lessonSchema = new mongoose.Schema({
   },
 });
 
-module.exports = mongoose.model("Lesson", lessonSchema);
+lessonSchema.index({ date: -1 });
+
+export default mongoose.model("Lesson", lessonSchema);

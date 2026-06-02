@@ -1,4 +1,6 @@
 import multer from 'multer';
+import path from 'path';
+import crypto from 'crypto';
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
@@ -6,7 +8,8 @@ const storage = multer.diskStorage({
   },
 
   filename: (req, file, cb) => {
-    const uniqueName = `${Date.now()}-${file.originalname}`;
+    const extension = path.extname(file.originalname).toLowerCase();
+    const uniqueName = `${crypto.randomUUID()}${extension}`;
 
     cb(null, uniqueName);
   }
@@ -22,6 +25,8 @@ const fileFilter = (
     'image/png',
     'image/webp',
     'application/pdf',
+    'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     'video/mp4',
     'audio/mpeg'
   ];

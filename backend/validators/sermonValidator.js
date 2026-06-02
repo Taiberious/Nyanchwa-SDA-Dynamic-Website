@@ -10,20 +10,29 @@ export const sermonValidation = [
         .withMessage('Preacher name is required'),
 
     body('description')
-        .notEmpty()
-        .withMessage('Description is required'),
+        .optional(),
 
     body('scripture')
-        .notEmpty()
-        .withMessage('Scripture reference is required'),
+        .optional(),
+
+    body('verse')
+        .optional(),
 
     body('videoUrl')
         .optional()
-        .isURL()
-        .withMessage('Invalid video URL'),
+        .custom((val) => {
+            if (val && val.trim() !== "" && !val.startsWith("http")) {
+                throw new Error("Invalid video URL format");
+            }
+            return true;
+        }),
 
     body('audioUrl')
         .optional()
-        .isURL()
-        .withMessage('Invalid audio URL')
+        .custom((val) => {
+            if (val && val.trim() !== "" && !val.startsWith("http")) {
+                throw new Error("Invalid audio URL format");
+            }
+            return true;
+        })
 ];

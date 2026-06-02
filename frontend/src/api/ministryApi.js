@@ -1,9 +1,13 @@
-import API from './axios';
+import axios from "axios";
+
+const API = axios.create({
+    baseURL: "http://localhost:5000/api",
+});
 
 export const fetchMinistries = async () => {
-  return await API.get('/ministries');
+    return API.get("/ministries");
 };
 
-export const fetchMinistry = async (id) => {
-  return await API.get(`/ministries/${id}`);
+export const fetchMinistryBySlug = async (slug) => {
+    return API.get(`/ministries/${slug}`);
 };

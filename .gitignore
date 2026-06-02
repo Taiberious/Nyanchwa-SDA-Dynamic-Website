@@ -142,3 +142,7 @@ Thumbs.db
 
 # Coverage
 coverage/
+
+# Google credentials and other private keys
+credential.json
+backend/credential.json

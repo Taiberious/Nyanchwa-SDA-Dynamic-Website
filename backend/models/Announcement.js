@@ -1,4 +1,4 @@
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
 
 const announcementSchema = new mongoose.Schema({
   title: {
@@ -27,4 +27,6 @@ const announcementSchema = new mongoose.Schema({
   },
 });
 
-module.exports = mongoose.model("Announcement", announcementSchema);
+announcementSchema.index({ pinned: -1, createdAt: -1 });
+
+export default mongoose.model("Announcement", announcementSchema);

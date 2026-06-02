@@ -18,12 +18,38 @@ function SermonDetails() {
         setSermon(response.data);
       } catch (error) {
         console.error("Error fetching sermon details:", error);
+        if (id === "1" || id === "mock-sermon-1") {
+          setSermon({
+            title: "Walking in Faith and Victory",
+            preacher: "Pastor John Omwega",
+            verse: "Hebrews 11:1-6",
+            date: "2026-05-16",
+            description: "Faith is the substance of things hoped for, the evidence of things not seen. Pr. John teaches us how to walk in faith during seasons of testing and receive spiritual victory.",
+            youtubeLink: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+          });
+        } else if (id === "2" || id === "mock-sermon-2") {
+          setSermon({
+            title: "The Ultimate Sacrifice of Love",
+            preacher: "Elder Benson Nyberg",
+            verse: "John 3:16-21",
+            date: "2026-05-09",
+            description: "For God so loved the world that He gave His only begotten Son. Elder Benson expounds on the depth of Calvary's sacrifice and what it means to respond to such a grace.",
+            youtubeLink: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+          });
+        }
       } finally {
         setLoading(false);
       }
     };
     fetchSermonDetails();
   }, [id]);
+
+  const getYoutubeId = (url) => {
+    if (!url) return "";
+    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+    const match = url.match(regExp);
+    return match && match[2].length === 11 ? match[2] : url;
+  };
 
   if (loading) {
     return (
@@ -82,11 +108,11 @@ function SermonDetails() {
             className="bg-white p-6 md:p-8 rounded-3xl border border-slate-100 shadow-xl space-y-8"
           >
             {/* YouTube Video Embed */}
-            {sermon.youtubeLink ? (
+            {(sermon.videoUrl || sermon.youtubeLink) ? (
               <div className="aspect-video w-full rounded-2xl overflow-hidden shadow-md">
                 <iframe
                   className="w-full h-full border-none"
-                  src={`https://www.youtube.com/embed/${sermon.youtubeLink.split("v=")[1] || sermon.youtubeLink}`}
+                  src={`https://www.youtube-nocookie.com/embed/${getYoutubeId(sermon.videoUrl || sermon.youtubeLink)}`}
                   allowFullScreen
                   title={sermon.title}
                 />

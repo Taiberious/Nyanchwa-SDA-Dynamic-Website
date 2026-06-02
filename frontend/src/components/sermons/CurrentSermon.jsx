@@ -9,7 +9,7 @@ function CurrentSermon() {
         <iframe
           width='100%'
           height='500'
-          src='https://www.youtube.com/embed/dQw4w9WgXcQ'
+          src='https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ'
           title='Sermon Video'
           allowFullScreen
         ></iframe>

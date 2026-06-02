@@ -25,7 +25,10 @@ function Profile() {
     navigate("/login");
   };
 
-  const hasDashboardAccess = ["Super Admin", "Treasurer", "Pastor", "Elder"].includes(user.role);
+  const hasDashboardAccess = user && [
+    "superadmin", "admin", "pastor", "elder", "treasurer", "chorister", 
+    "lessonteacher", "ministryleader", "eventcoordinator", "mediateam"
+  ].includes(user.role.toLowerCase().replace(/[\s_-]+/g, ""));
 
   return (
     <>

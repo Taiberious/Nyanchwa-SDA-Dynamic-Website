@@ -1,5 +1,5 @@
-import { createContext, useState } from "react";
-import { loginUser, registerUser, getMe } from "../api/endpoints";
+import { createContext, useContext, useState } from "react";
+import { loginUser, registerUser, getMe, googleAuthAPI } from "../api/endpoints";
 
 export const AuthContext = createContext();
 
@@ -8,6 +8,15 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, password) => {
     const res = await loginUser({ email, password });
+
+    localStorage.setItem("token", res.data.token);
+    setUser(res.data.user);
+
+    return res.data;
+  };
+
+  const loginWithGoogle = async (googleToken) => {
+    const res = await googleAuthAPI({ token: googleToken });
 
     localStorage.setItem("token", res.data.token);
     setUser(res.data.user);
@@ -29,9 +38,18 @@ export const AuthProvider = ({ children }) => {
     setUser(res.data);
   };
 
+  const logout = () => {
+    localStorage.removeItem("token");
+    setUser(null);
+  };
+
   return (
-    <AuthContext.Provider value={{ user, login, register, fetchMe }}>
+    <AuthContext.Provider value={{ user, login, loginWithGoogle, register, fetchMe, logout }}>
       {children}
     </AuthContext.Provider>
   );
+};
+
+export const useAuth = () => {
+  return useContext(AuthContext);
 };

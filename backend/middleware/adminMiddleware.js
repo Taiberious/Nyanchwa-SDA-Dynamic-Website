@@ -10,7 +10,13 @@ const adminMiddleware = (
         });
     }
 
-    if (req.user.role !== 'admin') {
+    const normalizeRole = (role) => {
+        if (!role) return "";
+        return role.toLowerCase().replace(/[\s_-]+/g, "");
+    };
+
+    const userRole = normalizeRole(req.user.role);
+    if (userRole !== 'admin' && userRole !== 'superadmin') {
         return res.status(403).json({
             success: false,
             message: 'Admin access only'
