@@ -30,7 +30,7 @@ router.post("/", async (req, res) => {
 });
 
 // Get all visit requests (Leadership)
-router.get("/", protect, roleMiddleware("Super Admin", "Pastor", "admin", "elder", "Pastor", "Elder"), async (req, res) => {
+router.get("/", protect, roleMiddleware("Super Admin", "Pastor", "admin", "elder", "Pastor", "Elder", "event_coordinator", "event_organizer"), async (req, res) => {
   try {
     const visits = await VisitRequest.find().sort({ visitDate: 1 });
     return res.status(200).json(visits);
@@ -41,7 +41,7 @@ router.get("/", protect, roleMiddleware("Super Admin", "Pastor", "admin", "elder
 });
 
 // Delete a visit request (Leadership)
-router.delete("/:id", protect, roleMiddleware("Super Admin", "Pastor", "admin", "elder", "Pastor", "Elder"), async (req, res) => {
+router.delete("/:id", protect, roleMiddleware("Super Admin", "Pastor", "admin", "elder", "Pastor", "Elder", "event_coordinator", "event_organizer"), async (req, res) => {
   try {
     await VisitRequest.findByIdAndDelete(req.params.id);
     return res.status(200).json({ success: true, message: "Visit request deleted." });

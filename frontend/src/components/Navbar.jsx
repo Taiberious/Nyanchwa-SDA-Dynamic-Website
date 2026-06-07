@@ -33,14 +33,15 @@ function Navbar() {
     { name: "Admin & Member Dashboard / Portali", path: "/dashboard", keywords: "dashboard control admin pastor elder chorister lessons announcements profile zaka" }
   ];
 
-  const filteredTargets = searchQuery.trim() === "" 
-    ? searchTargets 
-    : searchTargets.filter(target => 
-        target.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-        target.keywords.toLowerCase().includes(searchQuery.toLowerCase())
-      );
+  const filteredTargets = searchQuery.trim() === ""
+    ? searchTargets
+    : searchTargets.filter(target =>
+      target.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      target.keywords.toLowerCase().includes(searchQuery.toLowerCase())
+    );
 
   const [isLive, setIsLive] = useState(false);
+  const [activeDropdown, setActiveDropdown] = useState(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -76,11 +77,23 @@ function Navbar() {
     { name: t("home"), href: "/" },
     { name: t("about"), href: isHome ? "#about" : "/#about" },
     { name: t("ministries"), href: "/ministries" },
-    { name: t("lessons"), href: "/lessons" },
-    { name: "Prayer Wall", href: "/prayer-wall" },
-    { name: t("hymnals"), href: "/hymnals" },
     { name: t("offertory"), href: "/giving" },
-    { name: t("mediaTeam"), href: "/media-team" }
+    {
+      name: "Resources",
+      dropdown: [
+        { name: t("lessons"), href: "/lessons" },
+        { name: "Prayer Wall", href: "/prayer-wall" },
+        { name: t("hymnals"), href: "/hymnals" }
+      ]
+    },
+    {
+      name: "Media Center",
+      dropdown: [
+        { name: "Sermons", href: "/media-team" },
+        { name: "Livestream", href: isHome ? "#livestream" : "/#livestream" },
+        { name: "Gallery", href: "/gallery" }
+      ]
+    }
   ];
 
   // Grant dashboard access to Pastor, Treasurer, Media Team, Elder, Chorister, Lesson Teacher, Members etc.
@@ -99,50 +112,98 @@ function Navbar() {
   ].includes(user.role);
 
   return (
-    <nav
-      className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 ${scrolled || !isHome
-          ? "glass-navbar py-3 shadow-md bg-white/80 dark:bg-slate-900/80 text-slate-800 dark:text-white"
-          : "bg-transparent py-5 text-white"
-        }`}
-    >
-      <div className="max-w-full mx-auto px-6 md:px-12 flex justify-between items-center">
-        {/* Logo */}
-        <Link to="/" className="flex items-center gap-2.5 group shrink-0">
+    <nav className={`navbar-main ${scrolled || !isHome ? "navbar-scrolled" : "navbar-top"}`}>
+      <div className="navbar-container">
+        {/* Logo & Stacked Text */}
+        <Link to="/" className="navbar-logo-link">
           <img
             src="/sda_logo.png"
             alt="SDA Logo"
-            className="h-9 w-auto object-contain brightness-100 dark:brightness-110 filter select-none transition group-hover:scale-105"
+            className="navbar-logo-img"
           />
-          <span className={`text-xl md:text-2xl font-black tracking-tight ${(scrolled || !isHome) ? "text-slate-900 dark:text-white" : "text-white"} transition-colors duration-350`}>
-            NYANCHWA <span className="text-yellow-500">SDA</span>
-          </span>
+          <div className="navbar-logo-text">
+            <span className={scrolled || !isHome ? "navbar-logo-title-scrolled" : "navbar-logo-title-top"}>
+              NYANCHWA ADVENTIST
+            </span>
+            <span className={scrolled || !isHome ? "navbar-logo-subtitle-scrolled" : "navbar-logo-subtitle-top"}>
+              Mission Hospital Church
+            </span>
+          </div>
         </Link>
 
-        {/* Desktop Nav Links - Pushed to the right most side using ml-auto mr-8 */}
-        <ul className={`hidden xl:flex gap-6 font-semibold text-sm tracking-wide transition-colors duration-350 ml-auto mr-8 ${(scrolled || !isHome) ? "text-slate-600 dark:text-slate-350" : "text-white/90"}`}>
-          {navLinks.map((link) => (
-            <li key={link.name}>
-              {link.href.startsWith("#") || (link.href.includes("#") && isHome) ? (
-                <a href={link.href} className="hover:text-yellow-500 transition duration-200">
-                  {link.name}
-                </a>
-              ) : (
-                <Link to={link.href.startsWith("/#") ? link.href.substring(1) : link.href} className="hover:text-yellow-500 transition duration-200">
-                  {link.name}
-                </Link>
-              )}
-            </li>
-          ))}
+        {/* Centered Desktop Nav Links with Dropdowns */}
+        <ul className={`navbar-menu ${scrolled || !isHome ? "navbar-menu-scrolled" : "navbar-menu-top"}`}>
+          {navLinks.map((link) => {
+            if (link.dropdown) {
+              return (
+                <li
+                  key={link.name}
+                  className="relative py-2"
+                  onMouseEnter={() => setActiveDropdown(link.name)}
+                  onMouseLeave={() => setActiveDropdown(null)}
+                >
+                  <button className="navbar-menu-item-trigger border-none bg-transparent">
+                    {link.name}
+                    <span className={`navbar-chevron ${activeDropdown === link.name ? "navbar-chevron-rotated" : ""}`}>▼</span>
+                  </button>
+                  <AnimatePresence>
+                    {activeDropdown === link.name && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 12 }}
+                        transition={{ duration: 0.2 }}
+                        className="navbar-dropdown-list"
+                      >
+                        {link.dropdown.map((subLink) => (
+                          subLink.href.startsWith("#") || (subLink.href.includes("#") && isHome) ? (
+                            <a
+                              key={subLink.name}
+                              href={subLink.href}
+                              className="navbar-dropdown-item"
+                            >
+                              {subLink.name}
+                            </a>
+                          ) : (
+                            <Link
+                              key={subLink.name}
+                              to={subLink.href}
+                              className="navbar-dropdown-item"
+                            >
+                              {subLink.name}
+                            </Link>
+                          )
+                        ))}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </li>
+              );
+            }
+
+            return (
+              <li key={link.name}>
+                {link.href.startsWith("#") || (link.href.includes("#") && isHome) ? (
+                  <a href={link.href} className="navbar-menu-item-trigger">
+                    {link.name}
+                  </a>
+                ) : (
+                  <Link to={link.href.startsWith("/#") ? link.href.substring(1) : link.href} className="navbar-menu-item-trigger">
+                    {link.name}
+                  </Link>
+                )}
+              </li>
+            );
+          })}
         </ul>
 
-        {/* User Portal Action, Language Toggle & Theme Toggle */}
-        <div className="hidden md:flex items-center gap-4 shrink-0">
+        {/* Right CTA Actions & User Portal */}
+        <div className="navbar-controls">
           {/* Search Trigger */}
           <button
             onClick={() => setSearchOpen(true)}
             title="Search Navigation"
-            className={`p-2.5 rounded-xl border transition ${(scrolled || !isHome) ? "border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-350 hover:bg-slate-50 dark:hover:bg-slate-850" : "border-white/20 text-white hover:bg-white/10"
-              }`}
+            className={scrolled || !isHome ? "navbar-icon-btn-scrolled" : "navbar-icon-btn-top"}
           >
             <FaSearch size={14} />
           </button>
@@ -151,29 +212,15 @@ function Navbar() {
           <button
             onClick={toggleLanguage}
             title={language === "en" ? "Badili kwenda Kiswahili" : "Switch to English"}
-            className={`px-3 py-2 text-xs font-bold rounded-xl border transition uppercase flex items-center gap-1.5 ${(scrolled || !isHome) ? "border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-350 hover:bg-slate-50 dark:hover:bg-slate-850" : "border-white/20 text-white hover:bg-white/10"
-              }`}
+            className={scrolled || !isHome ? "navbar-lang-btn-scrolled" : "navbar-lang-btn-top"}
           >
             🌐 {language}
-          </button>
-
-          {/* Theme Toggle Button */}
-          <button
-            onClick={toggleTheme}
-            title={`Active Theme: ${theme.toUpperCase()} (Click to toggle)`}
-            className={`p-2.5 rounded-xl border transition flex items-center justify-center ${(scrolled || !isHome) ? "border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-350 hover:bg-slate-50 dark:hover:bg-slate-850" : "border-white/20 text-white hover:bg-white/10"
-              }`}
-          >
-            {theme === "forest" && <span className="text-sm">🌲</span>}
-            {theme === "royal" && <span className="text-sm">👑</span>}
-            {theme === "light" && <span className="text-sm">☀️</span>}
-            {theme === "dark" && <span className="text-sm">🌌</span>}
           </button>
 
           {/* Plan a Visit Link */}
           <Link
             to="/plan-visit"
-            className={`flex items-center gap-1.5 px-4 py-2.5 rounded-2xl font-bold text-[10px] tracking-wider uppercase transition active:scale-95 duration-200 bg-emerald-500 hover:bg-emerald-600 text-slate-950 shadow-md shadow-emerald-500/10`}
+            className="navbar-btn-plan"
           >
             Plan a Visit
           </Link>
@@ -181,17 +228,15 @@ function Navbar() {
           {/* Livestream Action Link */}
           <a
             href={isHome ? "#livestream" : "/#livestream"}
-            className={`flex items-center gap-2 px-5 py-2.5 rounded-2xl font-bold text-xs tracking-wider uppercase transition active:scale-95 duration-200 ${
+            className={
               isLive
-                ? "bg-rose-600 hover:bg-rose-500 text-white shadow-lg shadow-rose-600/20"
-                : `border hover:bg-slate-50 dark:hover:bg-slate-850 ${
-                    (scrolled || !isHome)
-                      ? "border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-350"
-                      : "border-white/20 text-white hover:bg-white/10"
-                  }`
-            }`}
+                ? "navbar-btn-live-pulsing"
+                : (scrolled || !isHome)
+                  ? "navbar-btn-live-scrolled"
+                  : "navbar-btn-live-top"
+            }
           >
-            <FaBroadcastTower className={isLive ? "animate-pulse text-white" : "text-slate-400"} />
+            <FaBroadcastTower className={isLive ? "animate-pulse" : ""} />
             {isLive ? "🔴 LIVE NOW" : t("live")}
           </a>
 
@@ -202,16 +247,16 @@ function Navbar() {
                 <Link
                   to="/dashboard"
                   title="Dashboard Panel"
-                  className="w-10 h-10 rounded-xl bg-slate-900 dark:bg-slate-850 border border-slate-800 flex items-center justify-center text-yellow-500 hover:bg-yellow-500 hover:text-slate-900 transition-colors"
+                  className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-800 hover:bg-emerald-500 hover:text-white transition-colors"
                 >
                   <FaTachometerAlt size={14} />
                 </Link>
               )}
               <Link
                 to="/profile"
-                className="flex items-center gap-2 text-sm font-semibold hover:text-yellow-500 transition"
+                className="flex items-center gap-2 text-sm font-semibold hover:text-emerald-600 transition"
               >
-                <div className="w-9 h-9 rounded-full bg-yellow-500 text-slate-950 font-bold flex items-center justify-center uppercase">
+                <div className="w-9 h-9 rounded-full bg-emerald-500 text-white font-bold flex items-center justify-center uppercase">
                   {user.name[0]}
                 </div>
               </Link>
@@ -226,10 +271,7 @@ function Navbar() {
           ) : (
             <Link
               to="/login"
-              className={`px-5 py-2.5 rounded-2xl font-bold text-xs tracking-wider uppercase border transition duration-200 ${(scrolled || !isHome)
-                  ? "border-slate-900 bg-slate-900 hover:bg-yellow-500 text-white hover:text-slate-950 hover:border-yellow-500"
-                  : "border-white hover:bg-white hover:text-slate-950"
-                }`}
+              className={scrolled || !isHome ? "navbar-btn-login-scrolled" : "navbar-btn-login-top"}
             >
               {t("login")}
             </Link>
@@ -239,8 +281,7 @@ function Navbar() {
         {/* Mobile Menu Button */}
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className={`xl:hidden p-2 rounded-xl transition duration-200 ${(scrolled || !isHome) ? "text-slate-800 dark:text-white hover:bg-slate-150" : "text-white hover:bg-white/10"
-            }`}
+          className={`navbar-mobile-toggle-btn ${scrolled || !isHome ? "navbar-mobile-toggle-btn-scrolled" : "navbar-mobile-toggle-btn-top"}`}
         >
           {mobileMenuOpen ? <FaTimes size={20} /> : <FaBars size={20} />}
         </button>
@@ -254,36 +295,90 @@ function Navbar() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.3 }}
-            className="xl:hidden w-full bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-850 overflow-hidden shadow-xl"
+            className="navbar-mobile-drawer"
           >
-            <ul className="px-6 py-6 space-y-4 font-semibold text-slate-700 dark:text-slate-350 text-base">
-              {navLinks.map((link) => (
-                <li key={link.name}>
-                  {link.href.startsWith("#") || (link.href.includes("#") && isHome) ? (
-                    <a
-                      href={link.href}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="block py-2 hover:text-yellow-500 transition duration-200"
-                    >
-                      {link.name}
-                    </a>
-                  ) : (
-                    <Link
-                      to={link.href.startsWith("/#") ? link.href.substring(1) : link.href}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="block py-2 hover:text-yellow-500 transition duration-200"
-                    >
-                      {link.name}
-                    </Link>
-                  )}
-                </li>
-              ))}
+            <ul className="navbar-mobile-list">
+              {navLinks.map((link) => {
+                if (link.dropdown) {
+                  return (
+                    <li key={link.name} className="space-y-1">
+                      <button
+                        onClick={() => {
+                          if (activeDropdown === link.name) {
+                            setActiveDropdown(null);
+                          } else {
+                            setActiveDropdown(link.name);
+                          }
+                        }}
+                        className="flex items-center justify-between w-full py-2 hover:text-emerald-600 font-bold text-base text-left border-none bg-transparent"
+                      >
+                        <span>{link.name}</span>
+                        <span className={`text-xs transition-transform duration-200 ${activeDropdown === link.name ? "rotate-180" : ""}`}>▼</span>
+                      </button>
+                      <AnimatePresence>
+                        {activeDropdown === link.name && (
+                          <motion.ul
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: "auto" }}
+                            exit={{ opacity: 0, height: 0 }}
+                            className="pl-4 space-y-2 border-l border-emerald-500/20 overflow-hidden"
+                          >
+                            {link.dropdown.map((subLink) => (
+                              <li key={subLink.name}>
+                                {subLink.href.startsWith("#") || (subLink.href.includes("#") && isHome) ? (
+                                  <a
+                                    href={subLink.href}
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    className="block py-2 text-sm text-emerald-800 hover:text-emerald-600 transition"
+                                  >
+                                    {subLink.name}
+                                  </a>
+                                ) : (
+                                  <Link
+                                    to={subLink.href}
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    className="block py-2 text-sm text-emerald-800 hover:text-emerald-600 transition"
+                                  >
+                                    {subLink.name}
+                                  </Link>
+                                )}
+                              </li>
+                            ))}
+                          </motion.ul>
+                        )}
+                      </AnimatePresence>
+                    </li>
+                  );
+                }
+
+                return (
+                  <li key={link.name}>
+                    {link.href.startsWith("#") || (link.href.includes("#") && isHome) ? (
+                      <a
+                        href={link.href}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="block py-2 hover:text-emerald-600 transition duration-200"
+                      >
+                        {link.name}
+                      </a>
+                    ) : (
+                      <Link
+                        to={link.href.startsWith("/#") ? link.href.substring(1) : link.href}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="block py-2 hover:text-emerald-600 transition duration-200"
+                      >
+                        {link.name}
+                      </Link>
+                    )}
+                  </li>
+                );
+              })}
 
               <li>
                 <Link
                   to="/plan-visit"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block py-2 bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-center font-bold rounded-xl text-xs uppercase tracking-wider transition"
+                  className="block py-2 bg-emerald-500 hover:bg-emerald-600 text-white text-center font-bold rounded-xl text-xs uppercase tracking-wider transition"
                 >
                   Plan a Visit
                 </Link>
@@ -295,39 +390,27 @@ function Navbar() {
                     setSearchOpen(true);
                     setMobileMenuOpen(false);
                   }}
-                  className="flex items-center gap-1.5 text-sm text-slate-550 dark:text-slate-400 font-bold"
+                  className="flex items-center gap-1.5 text-sm text-slate-550 dark:text-slate-400 font-bold border-none bg-transparent"
                 >
                   <FaSearch size={12} /> Search
                 </button>
-                <button
-                  onClick={() => {
-                    toggleTheme();
-                    setMobileMenuOpen(false);
-                  }}
-                  className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 font-bold"
-                >
-                  {theme === "forest" && "🌲 Forest theme"}
-                  {theme === "royal" && "👑 Royal theme"}
-                  {theme === "light" && "☀️ Light theme"}
-                  {theme === "dark" && "🌌 Dark theme"}
-                </button>
+
                 <button
                   onClick={() => {
                     toggleLanguage();
                     setMobileMenuOpen(false);
                   }}
-                  className="flex items-center gap-2 text-sm font-bold text-slate-500 dark:text-slate-400 uppercase"
+                  className="flex items-center gap-2 text-sm font-bold text-slate-500 dark:text-slate-400 uppercase border-none bg-transparent"
                 >
                   🌐 {language === "en" ? "Kiswahili" : "English"}
                 </button>
                 <a
                   href="#livestream"
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs tracking-wider uppercase transition ${
-                    isLive
+                  className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs tracking-wider uppercase transition ${isLive
                       ? "bg-rose-600 hover:bg-rose-500 text-white animate-pulse"
                       : "bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
-                  }`}
+                    }`}
                 >
                   <FaBroadcastTower /> {isLive ? "🔴 Live Now" : "Live"}
                 </a>
@@ -358,7 +441,7 @@ function Navbar() {
                       logout();
                       setMobileMenuOpen(false);
                     }}
-                    className="w-full bg-rose-600 hover:bg-rose-500 text-white py-3 rounded-xl font-bold text-xs uppercase tracking-wider text-center cursor-pointer"
+                    className="w-full bg-rose-600 hover:bg-rose-500 text-white py-3 rounded-xl font-bold text-xs uppercase tracking-wider text-center cursor-pointer border-none"
                   >
                     Logout
                   </button>
@@ -368,7 +451,7 @@ function Navbar() {
                   <Link
                     to="/login"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="block text-center w-full bg-slate-900 dark:bg-slate-850 hover:bg-yellow-500 text-white hover:text-slate-950 py-3 rounded-2xl font-bold text-sm tracking-wider uppercase transition"
+                    className="block text-center w-full bg-slate-900 dark:bg-slate-850 hover:bg-emerald-600 text-white py-3 rounded-2xl font-bold text-sm tracking-wider uppercase transition"
                   >
                     {t("login")}
                   </Link>

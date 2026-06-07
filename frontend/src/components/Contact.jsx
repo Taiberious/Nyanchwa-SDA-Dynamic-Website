@@ -27,45 +27,45 @@ function Contact() {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="md:col-span-2 bg-slate-900 text-white p-8 md:p-12 rounded-3xl flex flex-col justify-between relative overflow-hidden"
+            className="md:col-span-2 bg-white text-slate-900 p-8 md:p-12 rounded-3xl border border-slate-200 shadow-sm flex flex-col justify-between relative overflow-hidden"
           >
             {/* Glow effects */}
-            <div className="absolute -top-12 -right-12 w-48 h-48 bg-yellow-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div className="absolute -top-12 -right-12 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
             <div className="space-y-8 relative z-10">
-              <h3 className="text-2xl font-bold tracking-tight">Church Information</h3>
-              <p className="text-slate-400 text-sm leading-relaxed">
+              <h3 className="text-2xl font-bold tracking-tight text-slate-900">Church Information</h3>
+              <p className="text-slate-600 text-sm leading-relaxed">
                 We are located next to Nyanchwa Mission Hospital, serving the community with physical and spiritual healing.
               </p>
 
-              <div className="space-y-6 pt-6 border-t border-white/10">
+              <div className="space-y-6 pt-6 border-t border-slate-200">
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-yellow-500 shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
                     <FaMapMarkerAlt size={16} />
                   </div>
                   <div>
-                    <h4 className="font-semibold text-sm">Location</h4>
-                    <p className="text-slate-400 text-sm mt-1">Nyanchwa Hospital Rd, Kisii, Kenya</p>
+                    <h4 className="font-semibold text-sm text-slate-800">Location</h4>
+                    <p className="text-slate-600 text-sm mt-1">Nyanchwa Hospital Rd, Kisii, Kenya</p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-yellow-500 shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
                     <FaPhoneAlt size={14} />
                   </div>
                   <div>
-                    <h4 className="font-semibold text-sm">Phone</h4>
-                    <p className="text-slate-400 text-sm mt-1">+254 700 000 000</p>
+                    <h4 className="font-semibold text-sm text-slate-800">Phone</h4>
+                    <p className="text-slate-600 text-sm mt-1">+254 700 000 000</p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-yellow-500 shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
                     <FaEnvelope size={14} />
                   </div>
                   <div>
-                    <h4 className="font-semibold text-sm">Email</h4>
-                    <p className="text-slate-400 text-sm mt-1">info@nyanchwasdachurch.org</p>
+                    <h4 className="font-semibold text-sm text-slate-800">Email</h4>
+                    <p className="text-slate-600 text-sm mt-1">info@nyanchwasdachurch.org</p>
                   </div>
                 </div>
               </div>

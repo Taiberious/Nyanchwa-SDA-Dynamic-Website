@@ -1,6 +1,7 @@
 import Navbar from "../components/Navbar";
 import Hero from "../components/Hero";
 import About from "../components/About";
+import SabbathPrograms from "../components/SabbathPrograms";
 import Ministries from "../components/Ministries";
 import Events from "../components/Events";
 import Sermons from "../components/Sermons";
@@ -18,6 +19,7 @@ function Home() {
       <Navbar />
       <Hero />
       <About />
+      <SabbathPrograms />
       <Ministries />
       <Events />
       <Sermons />

@@ -36,6 +36,7 @@
     "nodemailer": "^8.0.8",
     "rate-limit-redis": "^5.0.0",
     "redis": "^6.0.0",
+    "twilio": "^6.0.2",
     "xss-clean": "^0.1.4"
   },
   "devDependencies": {

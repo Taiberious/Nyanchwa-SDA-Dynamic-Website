@@ -1,8 +1,9 @@
 import mongoose from "mongoose";
 
 const connectDB = async () => {
-  const uri = process.env.MONGO_URI || "mongodb+srv://celestinenyoka:Nathan254@cluster0.zioj3qs.mongodb.net/?appName=Cluster0";
-  console.log(`Connecting to MongoDB at: ${uri}`);
+  const uri = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/churchDB";
+  const maskedUri = uri.replace(/:([^:@]+)@/, ":******@");
+  console.log(`Connecting to MongoDB at: ${maskedUri}`);
 
   const connect = async () => {
     try {

@@ -27,9 +27,10 @@ import {
   FaTasks,
   FaHandsHelping
 } from "react-icons/fa";
+import CommunicationModal from "../components/CommunicationModal";
 
 const allSidebarLinks = [
-  { id: "overview", label: "Overview Stats", icon: <FaChartBar />, roles: ["admin", "pastor", "elder", "ministry_leader", "treasurer", "Super Admin", "Pastor", "Elder"] },
+  { id: "overview", label: "Overview Stats", icon: <FaChartBar />, roles: ["admin", "pastor", "elder", "ministry_leader", "treasurer", "Super Admin", "Pastor", "Elder", "event_coordinator", "event_organizer"] },
   { id: "member_dashboard", label: "My Dashboard", icon: <FaHome />, roles: ["member", "Member"] },
   { id: "member_ministries", label: "My Ministries", icon: <FaLayerGroup />, roles: ["member", "Member"] },
   { id: "member_tasks", label: "My Tasks & Duties", icon: <FaTasks />, roles: ["member", "Member"] },
@@ -39,11 +40,12 @@ const allSidebarLinks = [
   { id: "lessons", label: "Sabbath School", icon: <FaBook />, roles: ["admin", "pastor", "elder", "lesson_teacher", "ministry_leader", "Super Admin", "Pastor", "Elder"] },
   { id: "announcements", label: "Announcements", icon: <FaBullhorn />, roles: ["admin", "pastor", "elder", "lesson_teacher", "chorister", "ministry_leader", "Super Admin", "Pastor", "Elder"] },
   { id: "contacts", label: "Contact Messages", icon: <FaEnvelope />, roles: ["admin", "pastor", "Super Admin", "Pastor"] },
+  { id: "visit_requests", label: "Visit Requests", icon: <FaEnvelope />, roles: ["admin", "pastor", "Super Admin", "Pastor", "event_coordinator", "event_organizer"] },
   { id: "users", label: "Members Directory", icon: <FaUsers />, roles: ["admin", "pastor", "elder", "Super Admin", "Pastor", "Elder"] },
   { id: "ministries", label: "Ministries Mgmt", icon: <FaLayerGroup />, roles: ["admin", "pastor", "Super Admin", "Pastor"] },
   { id: "gallery", label: "Gallery Mgmt", icon: <FaImages />, roles: ["admin", "pastor", "media_team", "Super Admin", "Pastor", "Media Team"] },
   { id: "music", label: "Music & Choir", icon: <FaBook />, roles: ["admin", "pastor", "chorister", "Super Admin", "Pastor"] },
-  { id: "password", label: "Security & Profile", icon: <FaLock />, roles: ["admin", "pastor", "elder", "chorister", "lesson_teacher", "ministry_leader", "treasurer", "media_team", "Super Admin", "Pastor", "Elder", "Media Team", "member", "Member"] },
+  { id: "password", label: "Security & Profile", icon: <FaLock />, roles: ["admin", "pastor", "elder", "chorister", "lesson_teacher", "ministry_leader", "treasurer", "media_team", "Super Admin", "Pastor", "Elder", "Media Team", "member", "Member", "event_coordinator", "event_organizer"] },
   { id: "reports", label: "Financial Reports", icon: <FaChartBar />, roles: ["admin", "pastor", "treasurer", "Super Admin", "Pastor"] },
   { id: "view_sermons", label: "View Public Sermons", icon: <FaVideo />, roles: ["admin", "pastor", "elder", "chorister", "lesson_teacher", "ministry_leader", "treasurer", "media_team", "Super Admin", "Pastor", "Elder", "Media Team", "member", "Member"] },
 ];
@@ -62,40 +64,40 @@ function Dashboard() {
 
   const themeStyles = {
     dark: {
-      "--bg-color": "#020617",
-      "--panel-bg": "#0f172a",
-      "--border-color": "#1e293b",
-      "--text-color": "#f1f5f9",
-      "--accent-color": "#eab308",
-      "--subtext-color": "#94a3b8"
+      "--bg-color": "#090d16",
+      "--panel-bg": "#111827",
+      "--border-color": "#1f2937",
+      "--text-color": "#ffffff",
+      "--accent-color": "#10b981",
+      "--subtext-color": "#cbd5e1"
     },
     forest: {
       "--bg-color": "#022c22",
       "--panel-bg": "#064e3b",
       "--border-color": "#065f46",
-      "--text-color": "#f0fdf4",
+      "--text-color": "#ffffff",
       "--accent-color": "#34d399",
-      "--subtext-color": "#a7f3d0"
+      "--subtext-color": "#d1fae5"
     },
     royal: {
-      "--bg-color": "#030712",
-      "--panel-bg": "#1e1b4b",
-      "--border-color": "#312e81",
-      "--text-color": "#f8fafc",
-      "--accent-color": "#f59e0b",
-      "--subtext-color": "#93c5fd"
+      "--bg-color": "#0b1329",
+      "--panel-bg": "#1e293b",
+      "--border-color": "#334155",
+      "--text-color": "#ffffff",
+      "--accent-color": "#10b981",
+      "--subtext-color": "#cbd5e1"
     },
     light: {
-      "--bg-color": "#f8fafc",
+      "--bg-color": "#ffffff",
       "--panel-bg": "#ffffff",
       "--border-color": "#cbd5e1",
-      "--text-color": "#0f172a",
-      "--accent-color": "#0f172a",
+      "--text-color": "#000000",
+      "--accent-color": "#059669",
       "--subtext-color": "#475569"
     }
   };
 
-  const currentTheme = themeStyles[dashboardTheme] || themeStyles.dark;
+  const currentTheme = themeStyles[dashboardTheme] || themeStyles.light;
 
   // Global Data lists
   const [stats, setStats] = useState({ members: 0, donations: 0, events: 0, sermons: 0 });
@@ -298,6 +300,12 @@ function Dashboard() {
     return localStorage.getItem("memberTalents") || "Helping with the sound booth and welcoming visitors.";
   });
 
+  const [visitRequests, setVisitRequests] = useState([]);
+  const [commsOpen, setCommsOpen] = useState(false);
+  const [commsSubject, setCommsSubject] = useState("");
+  const [commsMessage, setCommsMessage] = useState("");
+  const [commsRecipients, setCommsRecipients] = useState("");
+
   const checkRole = (allowedRoles, userRole) => {
     if (!userRole) return false;
     const normalizedUserRole = userRole.toLowerCase().replace(/[\s_-]+/g, "");
@@ -396,6 +404,16 @@ function Dashboard() {
               console.error("Error loading contacts:", e);
             }
           }
+
+          // Fetch visit requests
+          if (checkRole(["admin", "pastor", "Super Admin", "Pastor", "event_coordinator", "event_organizer", "super_admin"], user.role)) {
+            try {
+              const vRes = await axios.get("http://localhost:5000/api/visits", { headers });
+              setVisitRequests(vRes.data || []);
+            } catch (e) {
+              console.error("Error loading visit requests:", e);
+            }
+          }
         }
 
         // 3. Compute stats dynamically
@@ -416,6 +434,17 @@ function Dashboard() {
 
     loadDashboardData();
   }, [user, navigate]);
+
+  const handleVisitDelete = async (id) => {
+    try {
+      const headers = { Authorization: `Bearer ${localStorage.getItem("token")}` };
+      await axios.delete(`http://localhost:5000/api/visits/${id}`, { headers });
+      setVisitRequests(visitRequests.filter(v => v._id !== id));
+      setActionSuccess("Visit request deleted successfully.");
+    } catch (err) {
+      console.error("Error deleting visit request:", err);
+    }
+  };
 
   // Handle Sermon Creation
   const handleSermonAdd = async (e) => {
@@ -755,7 +784,8 @@ function Dashboard() {
         .theme-custom-${dashboardTheme} .bg-slate-900 {
           background-color: var(--panel-bg) !important;
         }
-        .theme-custom-${dashboardTheme} .border-slate-800 {
+        .theme-custom-${dashboardTheme} .border-slate-800,
+        .theme-custom-${dashboardTheme} .border-slate-850 {
           border-color: var(--border-color) !important;
         }
         .theme-custom-${dashboardTheme} .divide-slate-800 > * + * {
@@ -780,12 +810,39 @@ function Dashboard() {
           background-color: var(--accent-color) !important;
           opacity: 0.9;
         }
+        .theme-custom-${dashboardTheme} select.bg-slate-950,
+        .theme-custom-${dashboardTheme} input.bg-slate-950,
+        .theme-custom-${dashboardTheme} textarea.bg-slate-950,
         .theme-custom-${dashboardTheme} .bg-slate-950 select,
         .theme-custom-${dashboardTheme} .bg-slate-950 input,
         .theme-custom-${dashboardTheme} .bg-slate-950 textarea {
-          background-color: var(--bg-color) !important;
-          border-color: var(--border-color) !important;
+          background-color: ${dashboardTheme === "light" ? "#ffffff" : "#111827"} !important;
+          border: 2px solid var(--border-color) !important;
           color: var(--text-color) !important;
+        }
+        /* Readable Font Weight and Contrast for Tables */
+        .theme-custom-${dashboardTheme} th,
+        .theme-custom-${dashboardTheme} td {
+          color: var(--text-color) !important;
+          font-weight: 600 !important;
+        }
+        .theme-custom-${dashboardTheme} th {
+          background-color: ${dashboardTheme === "light" ? "#f8fafc" : "#1f2937"} !important;
+          border-bottom: 2px solid var(--border-color) !important;
+        }
+        /* Readable font weights globally in dashboard */
+        .theme-custom-${dashboardTheme} p,
+        .theme-custom-${dashboardTheme} span,
+        .theme-custom-${dashboardTheme} label,
+        .theme-custom-${dashboardTheme} li {
+          color: var(--text-color) !important;
+          font-weight: 550 !important;
+        }
+        /* Keep alert success and error messages readable with appropriate text colors */
+        .theme-custom-${dashboardTheme} .bg-emerald-500\\/20 span,
+        .theme-custom-${dashboardTheme} .bg-emerald-500\\/20 p,
+        .theme-custom-${dashboardTheme} .text-emerald-300 {
+          color: #10b981 !important;
         }
       `}</style>
       {/* Sidebar Navigation */}
@@ -831,21 +888,6 @@ function Dashboard() {
               <h4 className="font-bold text-sm leading-none">{user.name}</h4>
               <span className="text-[10px] text-yellow-500 uppercase tracking-widest font-semibold">{user.role}</span>
             </div>
-          </div>
-
-          {/* Theme Selector Option */}
-          <div className="px-2 space-y-1.5 text-left">
-            <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 block">Console Theme</span>
-            <select
-              value={dashboardTheme}
-              onChange={(e) => handleThemeChange(e.target.value)}
-              className="w-full bg-slate-950 text-white text-xs font-semibold px-3 py-2 rounded-xl border border-slate-800 focus:border-yellow-500 outline-none transition cursor-pointer"
-            >
-              <option value="dark">🌃 Classic Dark</option>
-              <option value="forest">🌲 Emerald Forest</option>
-              <option value="royal">👑 Royal Navy</option>
-              <option value="light">☀️ Clean Light</option>
-            </select>
           </div>
 
           <button
@@ -1205,6 +1247,18 @@ function Dashboard() {
                         <td className="p-5 text-right space-x-2">
                           <button
                             onClick={() => {
+                              setCommsRecipients("");
+                              setCommsSubject(`New Sermon Published: ${s.title}`);
+                              setCommsMessage(`Dear Members,\n\nWe have published a new sermon titled "${s.title}" preached by ${s.preacher}.\n\nCategory: ${s.category}\n\nWatch it online or review it in the media team section.\n\nBlessings,\nNyanchwa Church.`);
+                              setCommsOpen(true);
+                            }}
+                            className="p-2 text-emerald-500 hover:text-white hover:bg-emerald-500/10 rounded-xl transition cursor-pointer inline-flex items-center justify-center font-bold"
+                            title="Broadcast Sermon"
+                          >
+                            📢
+                          </button>
+                          <button
+                            onClick={() => {
                               setEditingSermonId(s._id);
                               setSermonForm({
                                 title: s.title || "",
@@ -1431,6 +1485,18 @@ function Dashboard() {
                             <FaEdit size={14} />
                           </button>
                           <button
+                            onClick={() => {
+                              setCommsRecipients("");
+                              setCommsSubject(`Sabbath School Lesson: ${l.title}`);
+                              setCommsMessage(`Dear Members,\n\nOur Sabbath School study guide page for "${l.title}" (${l.quarter}) is available. Study Date: ${l.date}.\n\nMemory Verse:\n"${l.memoryVerse}"\n\nStudy daily and prepare for Saturday school!`);
+                              setCommsOpen(true);
+                            }}
+                            className="p-2 text-emerald-500 hover:text-white hover:bg-emerald-500/10 rounded-xl transition cursor-pointer inline-flex items-center justify-center font-bold"
+                            title="Broadcast Lesson"
+                          >
+                            📢
+                          </button>
+                          <button
                             onClick={() => handleLessonDelete(l._id)}
                             className="p-2 text-rose-500 hover:text-white hover:bg-rose-500/10 rounded-xl transition cursor-pointer inline-flex items-center justify-center"
                             title="Delete Lesson"
@@ -1549,7 +1615,20 @@ function Dashboard() {
 
             {/* List Table of Announcements */}
             <div className="lg:col-span-3 space-y-6">
-              <h2 className="text-xl font-bold tracking-tight">Pinned Notice Board Notices</h2>
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <h2 className="text-xl font-bold tracking-tight">Pinned Notice Board Notices</h2>
+                <button
+                  onClick={() => {
+                    setCommsRecipients("");
+                    setCommsSubject("Nyanchwa Church Announcement");
+                    setCommsMessage("Hello,\n\nPlease read our weekly announcement bulletins.");
+                    setCommsOpen(true);
+                  }}
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl transition cursor-pointer"
+                >
+                  📢 Broadcast Notice via Email/SMS
+                </button>
+              </div>
               <div className="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-xl">
                 <table className="w-full text-left text-sm">
                   <thead>
@@ -1578,6 +1657,18 @@ function Dashboard() {
                           {a.pinned ? <span className="text-yellow-500 font-bold uppercase text-[10px] tracking-wider">Yes (Pinned)</span> : "No"}
                         </td>
                         <td className="p-5 text-right space-x-2">
+                          <button
+                            onClick={() => {
+                              setCommsRecipients("");
+                              setCommsSubject(`Notice Alert: ${a.title}`);
+                              setCommsMessage(`Dear Members,\n\nWe have posted a new church announcement:\n\nTitle: ${a.title}\n\nMessage: ${a.message}\n\nBlessings,\nNyanchwa Church Board.`);
+                              setCommsOpen(true);
+                            }}
+                            className="p-2 text-emerald-500 hover:text-white hover:bg-emerald-500/10 rounded-xl transition cursor-pointer inline-flex items-center justify-center font-bold"
+                            title="Broadcast Notice"
+                          >
+                            📢
+                          </button>
                           <button
                             onClick={() => {
                               setEditingAnnouncementId(a._id);
@@ -1766,6 +1857,7 @@ function Dashboard() {
                       <th className="p-5">Subject</th>
                       <th className="p-5">Message</th>
                       <th className="p-5">Date Received</th>
+                      <th className="p-5 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800">
@@ -1790,6 +1882,19 @@ function Dashboard() {
                             minute: "2-digit"
                           }) : "N/A"}
                         </td>
+                        <td className="p-5 text-right">
+                          <button
+                            onClick={() => {
+                              setCommsRecipients(c.email || "");
+                              setCommsSubject(`Reply: ${c.subject || "Your message to Nyanchwa Church"}`);
+                              setCommsMessage(`Hello ${c.name},\n\nRegarding your message:\n"${c.message}"\n\n[Reply content here]`);
+                              setCommsOpen(true);
+                            }}
+                            className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl transition cursor-pointer inline-flex items-center gap-1.5"
+                          >
+                            Reply Info
+                          </button>
+                        </td>
                       </tr>
                     ))}
                     {contacts.length === 0 && (
@@ -1807,9 +1912,22 @@ function Dashboard() {
         )}
         {activeTab === "users" && (
           <div className="space-y-10">
-            <div>
-              <h1 className="text-3xl font-black tracking-tight">Members Directory & Role Promotion</h1>
-              <p className="text-slate-400 text-sm mt-1">Manage user access privileges, promote members, or remove accounts.</p>
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <h1 className="text-3xl font-black tracking-tight">Members Directory & Role Promotion</h1>
+                <p className="text-slate-400 text-sm mt-1">Manage user access privileges, promote members, or remove accounts.</p>
+              </div>
+              <button
+                onClick={() => {
+                  setCommsRecipients("");
+                  setCommsSubject("Broadcast Message to All Church Members");
+                  setCommsMessage("Hello Nyanchwa Church Family,\n\n[Insert message details]");
+                  setCommsOpen(true);
+                }}
+                className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition cursor-pointer inline-flex items-center gap-1.5"
+              >
+                📢 Broadcast to All Members
+              </button>
             </div>
 
             <div className="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-xl">
@@ -1856,7 +1974,18 @@ function Dashboard() {
                             <option value="media_team">Media Team</option>
                           </select>
                         </td>
-                        <td className="p-5">
+                        <td className="p-5 flex gap-2">
+                          <button
+                            onClick={() => {
+                              setCommsRecipients(u.email || u.phone || "");
+                              setCommsSubject("Message from Nyanchwa Church Administration");
+                              setCommsMessage(`Hello ${u.name},\n\n[Write message here]`);
+                              setCommsOpen(true);
+                            }}
+                            className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] uppercase tracking-wider px-3 py-2 rounded-xl transition cursor-pointer"
+                          >
+                            Message
+                          </button>
                           <button
                             onClick={() => handleUserDelete(u._id)}
                             className="text-rose-500 hover:text-rose-450 hover:bg-rose-500/10 p-2.5 rounded-xl border border-transparent hover:border-rose-500/20 transition cursor-pointer"
@@ -2549,7 +2678,85 @@ function Dashboard() {
             </form>
           </div>
         )}
+
+        {activeTab === "visit_requests" && (
+          <div className="space-y-6 text-slate-800">
+            <div>
+              <h1 className="text-3xl font-black tracking-tight text-slate-900">Visit Requests</h1>
+              <p className="text-slate-500 text-sm mt-1">Manage individuals and families planning to visit the church.</p>
+            </div>
+
+            <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm border-collapse">
+                  <thead>
+                    <tr className="border-b border-slate-200 bg-slate-50 text-slate-550 font-bold uppercase tracking-wider text-xs">
+                      <th className="p-4">Visitor Name</th>
+                      <th className="p-4">Contact Info</th>
+                      <th className="p-4">Visit Date</th>
+                      <th className="p-4 text-center">Group Size</th>
+                      <th className="p-4">Special Needs</th>
+                      <th className="p-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visitRequests.length === 0 ? (
+                      <tr>
+                        <td colSpan="6" className="p-8 text-center text-slate-500 font-semibold">No planned visits found.</td>
+                      </tr>
+                    ) : (
+                      visitRequests.map((visit) => (
+                        <tr key={visit._id} className="border-b border-slate-100 hover:bg-slate-50/50 transition">
+                          <td className="p-4 font-bold text-slate-900">{visit.name}</td>
+                          <td className="p-4 space-y-1">
+                            <span className="block text-slate-700">{visit.email}</span>
+                            <span className="block text-xs text-slate-400">{visit.phone}</span>
+                          </td>
+                          <td className="p-4 font-semibold text-slate-600">{new Date(visit.visitDate).toLocaleDateString()}</td>
+                          <td className="p-4 text-center text-slate-700">
+                            {visit.adults} Adults, {visit.children} Children
+                          </td>
+                          <td className="p-4 text-slate-500 text-xs max-w-xs truncate" title={visit.specialNeeds}>
+                            {visit.specialNeeds || "None"}
+                          </td>
+                          <td className="p-4 text-right space-x-2">
+                            <button
+                              onClick={() => {
+                                setCommsRecipients(visit.email || visit.phone || "");
+                                setCommsSubject(`Regarding your visit on ${new Date(visit.visitDate).toLocaleDateString()}`);
+                                setCommsMessage(`Hello ${visit.name},\n\nThank you for planning a visit to Nyanchwa Adventist Mission Hospital Church on ${new Date(visit.visitDate).toLocaleDateString()}.\n\nWe are looking forward to welcoming you!`);
+                                setCommsOpen(true);
+                              }}
+                              className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl transition cursor-pointer inline-flex items-center gap-1.5"
+                            >
+                              Reply Info
+                            </button>
+                            <button
+                              onClick={() => handleVisitDelete(visit._id)}
+                              className="bg-rose-50 hover:bg-rose-100 text-rose-600 p-2.5 rounded-xl border border-rose-200 hover:border-rose-500 transition cursor-pointer"
+                              title="Delete Request"
+                            >
+                              <FaTrash size={12} />
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
       </main>
+
+      <CommunicationModal
+        isOpen={commsOpen}
+        onClose={() => setCommsOpen(false)}
+        defaultSubject={commsSubject}
+        defaultMessage={commsMessage}
+        defaultRecipients={commsRecipients}
+      />
     </div>
   );
 }

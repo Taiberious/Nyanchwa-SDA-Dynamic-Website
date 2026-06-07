@@ -26,9 +26,11 @@ import announcementRoutes from "./routes/announcementRoutes.js";
 import contactRoutes from "./routes/contactRoutes.js";
 import galleryRoutes from "./routes/galleryRoutes.js";
 import visitRoutes from "./routes/visitRoutes.js";
+import communicationRoutes from "./routes/communicationRoutes.js";
 
 // caching middleware
 import { cacheMiddleware } from "./utils/cache.js";
+import connectDB from "./config/db.js";
 
 dotenv.config();
 
@@ -124,6 +126,7 @@ app.use("/api/announcements", cacheMiddleware(120), announcementRoutes);
 app.use("/api/contacts", contactRoutes);
 app.use("/api/gallery", cacheMiddleware(300), galleryRoutes);
 app.use("/api/visits", visitRoutes);
+app.use("/api/communication", communicationRoutes);
 
 /* ---------------- DB CONNECTION & RUN ---------------- */
 const PORT = process.env.PORT || 5000;
@@ -145,23 +148,11 @@ if (!JWT_SECRET || JWT_SECRET === "your_super_secret_key" || JWT_SECRET === "you
   }
 }
 
-const startServer = () => {
-  mongoose
-    .connect(MONGO_URI, {
-      maxPoolSize: 100,
-      minPoolSize: 10,
-      socketTimeoutMS: 45000,
-    })
-    .then(() => {
-      console.log(`✅ Worker ${process.pid} connected to MongoDB`);
-
-      app.listen(PORT, () => {
-        console.log(`🚀 Worker ${process.pid} running on port ${PORT}`);
-      });
-    })
-    .catch((err) => {
-      console.error(`❌ Worker ${process.pid} MongoDB Connection Error:`, err.message);
-    });
+const startServer = async () => {
+  await connectDB();
+  app.listen(PORT, () => {
+    console.log(`🚀 Worker ${process.pid} running on port ${PORT}`);
+  });
 };
 
 if (process.env.NODE_ENV === "production" && cluster.isPrimary) {

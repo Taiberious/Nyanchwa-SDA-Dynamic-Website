@@ -277,31 +277,16 @@ function Giving() {
           {/* Right panel: Giving Form */}
           <div className="lg:col-span-3 bg-white dark:bg-slate-900 p-8 md:p-12 rounded-3xl border border-slate-150 dark:border-slate-850 shadow-md">
             <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Full Name</label>
-                  <input
-                    type="text"
-                    name="name"
-                    placeholder="Enter your name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    className="w-full p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-transparent dark:text-white outline-none focus:border-yellow-500 transition"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Email Address</label>
-                  <input
-                    type="email"
-                    name="email"
-                    placeholder="john@example.com"
-                    value={formData.email}
-                    onChange={handleChange}
-                    required
-                    className="w-full p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-transparent dark:text-white outline-none focus:border-yellow-500 transition"
-                  />
-                </div>
+              <div className="space-y-2">
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Full Name</label>
+                <input
+                  type="text"
+                  name="name"
+                  placeholder="Enter your name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  className="w-full p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-transparent dark:text-white outline-none focus:border-yellow-500 transition"
+                />
               </div>
 
               <div className="grid md:grid-cols-2 gap-6">
